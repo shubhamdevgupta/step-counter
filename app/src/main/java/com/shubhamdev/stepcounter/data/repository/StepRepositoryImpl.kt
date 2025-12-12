@@ -61,6 +61,14 @@ class StepRepositoryImpl @Inject constructor(
         return getStepsForRange(start, end)
     }
 
+    override suspend fun saveStepBaseline(baseline: Int) {
+        prefs.saveBaseline(baseline)
+    }
+
+    override suspend fun getStepBaseline(): Int? {
+        return prefs.getBaseline()
+    }
+
     private fun calculateDistance(steps: Int): Double {
         val stepLengthMeters = 0.78 // fallback; later use prefs.userPreferencesFlow
         return steps * stepLengthMeters / 1000.0

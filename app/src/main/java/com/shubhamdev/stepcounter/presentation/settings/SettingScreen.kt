@@ -1,39 +1,18 @@
 package com.shubhamdev.stepcounter.presentation.settings
 
-
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.Divider
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -42,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -50,11 +30,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.shubhamdev.stepcounter.R
 import com.shubhamdev.stepcounter.core.navigation.Screen
-import com.shubhamdev.stepcounter.ui.theme.CardGreen
-import com.shubhamdev.stepcounter.ui.theme.DarkGreenBg
-import com.shubhamdev.stepcounter.ui.theme.NeonGreen
-import com.shubhamdev.stepcounter.ui.theme.TextLight
-
+import com.shubhamdev.stepcounter.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,6 +39,7 @@ fun SettingsScreen(
     vm: SettingsViewModel = hiltViewModel()
 ) {
     val state by vm.uiState.collectAsState()
+    val context = LocalContext.current
 
     Scaffold(
         containerColor = DarkGreenBg,
@@ -86,13 +63,13 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
         ) {
 
-            // ------- SECTION TITLE -------
+            // ------- ACCOUNT & PREFS -------
             SectionTitle("ACCOUNT & PREFERENCES")
 
             SettingsCard {
+
                 SettingsRow(
                     iconRes = R.drawable.flag,
-
                     title = "Edit Daily Goal",
                     subtitle = "Current: ${state.dailyGoal} steps",
                     onClick = { navController.navigate(Screen.Goal.route) }
@@ -108,7 +85,7 @@ fun SettingsScreen(
                 Divider(color = DarkGreenBg.copy(alpha = 0.4f))
 
                 ToggleRow(
-                    icon = Icons.Default.Build,
+                    iconRes = R.drawable.vibration,
                     title = "Vibration",
                     checked = state.vibration,
                     onChange = { vm.updateVibration(it) }
@@ -126,27 +103,37 @@ fun SettingsScreen(
 
             Spacer(Modifier.height(26.dp))
 
+            // ------- APP INFO -------
             SectionTitle("APP INFO")
 
             SettingsCard {
+
                 SettingsRow(
-                  icon =   Icons.Default.Info,
-                    title = "About"
-
-                ) { navController.navigate(Screen.About.route) }
-                Divider(color = DarkGreenBg.copy(alpha = 0.4f))
-
-                SettingsRow(icon = Icons.Default.Star, title = "Rate App") { /* launch play store */ }
-                Divider(color = DarkGreenBg.copy(alpha = 0.4f))
-
-                SettingsRow(icon = Icons.Default.Share, title = "Share App") { /* share intent */ }
-                Divider(color = DarkGreenBg.copy(alpha = 0.4f))
-
-                SettingsRow(icon = Icons.Default.Settings, title = "Privacy Policy") {
-                    navController.navigate(
-                        Screen.Privacy.route
-                    )
+                    icon = Icons.Default.Info,
+                    title = "About",
+                ) {
+                    navController.navigate(Screen.About.route)
                 }
+
+                Divider(color = DarkGreenBg.copy(alpha = 0.4f))
+
+                SettingsRow(
+                    icon = Icons.Default.Star,
+                    title = "Rate App"
+                ) {
+                    openPlayStore(context)
+                }
+
+                Divider(color = DarkGreenBg.copy(alpha = 0.4f))
+
+                SettingsRow(
+                    icon = Icons.Default.Share,
+                    title = "Share App"
+                ) {
+                    shareApp(context)
+                }
+
+                Divider(color = DarkGreenBg.copy(alpha = 0.4f))
             }
 
             Spacer(Modifier.height(30.dp))
@@ -165,7 +152,7 @@ fun SettingsCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(26.dp))
-            .background(CardGreen)   // ← matches your theme
+            .background(CardGreen)
             .padding(16.dp)
     ) {
         content()
@@ -185,7 +172,7 @@ fun SectionTitle(text: String) {
 @Composable
 fun SettingsRow(
     icon: ImageVector? = null,
-    iconRes: Int? = null,   // ← new drawable option
+    iconRes: Int? = null,
     title: String,
     subtitle: String? = null,
     onClick: () -> Unit
@@ -200,12 +187,7 @@ fun SettingsRow(
 
         when {
             icon != null -> {
-                Icon(
-                    icon,
-                    contentDescription = null,
-                    tint = NeonGreen,
-                    modifier = Modifier.size(32.dp)
-                )
+                Icon(icon, contentDescription = null, tint = NeonGreen, modifier = Modifier.size(32.dp))
             }
             iconRes != null -> {
                 Icon(
@@ -221,34 +203,34 @@ fun SettingsRow(
 
         Column(modifier = Modifier.weight(1f)) {
             Text(title, color = Color.White, fontSize = 18.sp)
-            subtitle?.let {
-                Text(it, color = TextLight, fontSize = 14.sp)
-            }
+            subtitle?.let { Text(it, color = TextLight, fontSize = 14.sp) }
         }
 
-        Icon(
-            Icons.Default.KeyboardArrowRight,
-            contentDescription = null,
-            tint = TextLight
-        )
+        Icon(Icons.Default.KeyboardArrowRight, contentDescription = null, tint = TextLight)
     }
 }
 
-
 @Composable
 fun ToggleRow(
-    icon: ImageVector,
+    icon: ImageVector? = null,
     title: String,
+    iconRes: Int? = null,
     checked: Boolean,
     onChange: (Boolean) -> Unit
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, null, tint = NeonGreen, modifier = Modifier.size(32.dp))
+        when {
+            icon != null -> Icon(icon, contentDescription = null, tint = NeonGreen, modifier = Modifier.size(32.dp))
+            iconRes != null -> Icon(
+                painter = painterResource(id = iconRes),
+                contentDescription = null,
+                tint = NeonGreen,
+                modifier = Modifier.size(32.dp)
+            )
+        }
 
         Spacer(Modifier.width(16.dp))
 
@@ -262,12 +244,15 @@ fun ToggleRow(
 fun UnitToggleRow(isKm: Boolean, onChange: (Boolean) -> Unit) {
 
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        //   Icon(Icons.Default.Straighten, null, tint = NeonGreen, modifier = Modifier.size(32.dp))
+        Icon(
+            painter = painterResource(id = R.drawable.measure),
+            contentDescription = null,
+            tint = NeonGreen,
+            modifier = Modifier.size(32.dp)
+        )
 
         Spacer(Modifier.width(16.dp))
 
@@ -278,7 +263,6 @@ fun UnitToggleRow(isKm: Boolean, onChange: (Boolean) -> Unit) {
                 .clip(RoundedCornerShape(20.dp))
                 .background(Color(0xFF0F1F18)),
         ) {
-
             ToggleChip("KM", isKm) { onChange(true) }
             ToggleChip("MI", !isKm) { onChange(false) }
         }
@@ -300,12 +284,53 @@ fun ToggleChip(text: String, active: Boolean, onClick: () -> Unit) {
 @Composable
 fun FooterText() {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-        //  Text("StepCounter v${BuildConfig.VERSION_NAME}", color = TextLight, fontSize = 14.sp)
         Text("Made with Motivation", color = TextLight.copy(alpha = 0.7f), fontSize = 12.sp)
     }
 }
 
+//
+// ----------- SHARE APP -----------
+//
+fun shareApp(context: Context) {
+    val message =
+        "Try StepCounter – your smart daily steps tracker!\n\nPlay Store link: <your_app_link>"
 
+    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, message)
+        setPackage("com.whatsapp")
+    }
 
+    try {
+        context.startActivity(sendIntent)
+    } catch (e: Exception) {
+        val fallback = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, message)
+        }
+        context.startActivity(Intent.createChooser(fallback, "Share via"))
+    }
+}
 
+//
+// ----------- RATE APP -----------
+//
+fun openPlayStore(context: Context) {
+    val appPackage = context.packageName
 
+    try {
+        context.startActivity(
+            Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse("market://details?id=$appPackage")
+            )
+        )
+    } catch (e: ActivityNotFoundException) {
+        context.startActivity(
+            Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse("https://play.google.com/store/apps/details?id=$appPackage")
+            )
+        )
+    }
+}

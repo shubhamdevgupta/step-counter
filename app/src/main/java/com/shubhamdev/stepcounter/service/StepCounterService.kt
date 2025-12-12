@@ -7,6 +7,7 @@ import android.hardware.SensorManager
 import android.os.IBinder
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
+import com.shubhamdev.stepcounter.data.DebugLogger
 import com.shubhamdev.stepcounter.domain.repository.StepRepository
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -15,8 +16,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class StepCounterService : LifecycleService() {
 
-    @Inject
-    lateinit var repository: StepRepository
+    @Inject lateinit var repository: StepRepository
 
     private lateinit var sensorManager: SensorManager
     private var listener: StepSensorListener? = null
@@ -31,36 +31,54 @@ class StepCounterService : LifecycleService() {
         val stepSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
 
         if (stepSensor != null) {
-            listener = StepSensorListener { steps ->
-                updateSteps(steps)
+
+            // We'll fetch baseline from repo in lifecycleScope (suspend) then create listener
+            lifecycleScope.launch {
+                val baseline = try {
+                    repository.getStepBaseline() // suspend
+                } catch (t: Throwable) {
+                    t.printStackTrace(); null
+                }
+
+                listener = StepSensorListener(
+                    initialBaseline = baseline,
+                    onNewBaselineNeeded = { totalAtEvent ->
+                        // Save baseline to repo (suspend) — do it here in coroutine
+                        lifecycleScope.launch {
+                            try {
+                                repository.saveStepBaseline(totalAtEvent)
+                            } catch (t: Throwable) { t.printStackTrace() }
+                        }
+                    },
+                    onStepsChanged = { todaySteps ->
+                        // update DB and notification
+                        updateSteps(todaySteps)
+                    }
+                )
+
+                // register listener ONCE we have created it
+                sensorManager.registerListener(listener, stepSensor, SensorManager.SENSOR_DELAY_NORMAL)
             }
-            sensorManager.registerListener(listener, stepSensor, SensorManager.SENSOR_DELAY_NORMAL)
         }
     }
 
     private fun updateSteps(steps: Int) {
-        // Update notification
+        DebugLogger.log("SERVICE", "Updating steps: $steps")
+        DebugLogger.toast(this, "Steps updated: $steps") // remove once confirmed
+        DebugLogger.log("SERVICE", "updateSteps() called with $steps")
+
         val notification = StepNotification.createNotification(this, steps)
         startForeground(1, notification)
 
-        // Save to DB — repository function is suspend, so use lifecycleScope
         lifecycleScope.launch {
-            try {
-                repository.updateStepsForToday(steps)
-            } catch (t: Throwable) {
-                // log or handle failure, but keep service alive
-                t.printStackTrace()
-            }
+            repository.updateStepsForToday(steps)
+            DebugLogger.log("DB", "Saved $steps steps to database")
         }
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        listener?.let { sensorManager.unregisterListener(it) }
-    }
 
-    // No need to override onBind unless you have custom binding
-    override fun onBind(intent: Intent): IBinder? {
-        return super.onBind(intent)
+    override fun onDestroy() {
+        listener?.let { sensorManager.unregisterListener(it) }
+        super.onDestroy()
     }
 }

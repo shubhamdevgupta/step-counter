@@ -12,5 +12,7 @@ interface StepRepository {
 
     suspend fun getStepsForRange(start: LocalDate, end: LocalDate): List<DailySteps>
     suspend fun getStepsForMonth(month: YearMonth): List<DailySteps>
-
+    // NEW - baseline helpers for sensor step counting
+    suspend fun saveStepBaseline(baseline: Int)
+    suspend fun getStepBaseline(): Int?
 }

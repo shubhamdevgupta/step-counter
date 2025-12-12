@@ -1,6 +1,8 @@
 package com.shubhamdev.stepcounter.core.di
 
+import com.shubhamdev.stepcounter.data.repository.AchievementsRepositoryImpl
 import com.shubhamdev.stepcounter.data.repository.StepRepositoryImpl
+import com.shubhamdev.stepcounter.domain.repository.AchievementsRepository
 import com.shubhamdev.stepcounter.domain.repository.StepRepository
 import dagger.Binds
 import dagger.Module
@@ -17,4 +19,9 @@ abstract class RepositoryModule {
     abstract fun bindStepRepository(
         impl: StepRepositoryImpl
     ): StepRepository
+    @Binds
+    @Singleton
+    abstract fun bindAchievementRepository(
+        impl: AchievementsRepositoryImpl
+    ): AchievementsRepository
 }

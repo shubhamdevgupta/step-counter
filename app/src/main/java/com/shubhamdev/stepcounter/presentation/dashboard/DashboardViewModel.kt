@@ -6,6 +6,7 @@ import com.shubhamdev.stepcounter.domain.repository.StepRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -22,6 +23,8 @@ class DashboardViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState
+    private val _isTracking = MutableStateFlow(true)
+    val isTracking = _isTracking.asStateFlow()
 
     init {
         observeSteps()
@@ -35,7 +38,9 @@ class DashboardViewModel @Inject constructor(
             }
         }
     }
-
+    fun toggleTracking() {
+        _isTracking.value = !_isTracking.value
+    }
     private fun observeGoal() {
         viewModelScope.launch {
             repo.getDailyGoal().collectLatest { savedGoal ->

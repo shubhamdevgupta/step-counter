@@ -7,7 +7,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.compose.rememberNavController
+import com.google.firebase.database.FirebaseDatabase
 import com.shubhamdev.stepcounter.core.navigation.AppNavGraph
+import com.shubhamdev.stepcounter.core.util.ServiceHelper
+import com.shubhamdev.stepcounter.data.DebugLogger
 import com.shubhamdev.stepcounter.data.datastore.PreferencesManager
 import com.shubhamdev.stepcounter.ui.theme.StepCounterTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -23,6 +26,17 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val onboardingCompletedFlow = prefs.onboardingCompletedFlow
+        ServiceHelper.startStepService(this)
+        DebugLogger.log("SERVICE", "Foreground service STARTED")
+        FirebaseDatabase.getInstance().reference
+            .child("debug_test")
+            .setValue(System.currentTimeMillis())
+            .addOnSuccessListener {
+                DebugLogger.log("FB_TEST", "Write success!")
+            }
+            .addOnFailureListener {
+                DebugLogger.log("FB_TEST", "Write failed: ${it.message}")
+            }
 
         setContent {
             val navController = rememberNavController()

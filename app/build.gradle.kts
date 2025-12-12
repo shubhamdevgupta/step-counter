@@ -4,6 +4,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
+
+    alias(libs.plugins.google.services)   // ← ADD THIS
 }
 
 
@@ -44,7 +46,6 @@ android {
 }
 
 dependencies {
-
     // Compose Core
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -58,9 +59,9 @@ dependencies {
     // Navigation
     implementation(libs.navigation.compose)
 
-    // Hilt + Compose ViewModel support
+    // Hilt
     implementation(libs.hilt.android)
-    implementation(libs.androidx.hilt.navigation.compose)   // ✅ FIXED
+    implementation(libs.androidx.hilt.navigation.compose)
     ksp(libs.hilt.compiler)
 
     // Room
@@ -87,7 +88,12 @@ dependencies {
     // Lifecycle Service
     implementation(libs.androidx.lifecycle.service)
 
-    // Testing
+    // Firebase (Clean TOML Version)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.database)
+
+    // Tests
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

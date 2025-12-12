@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
@@ -27,6 +28,7 @@ class PreferencesManager(private val context: Context) {
         val UNIT_KM = booleanPreferencesKey("unit_km")
         val VIBRATION = booleanPreferencesKey("vibration")
         val NOTIFICATIONS = booleanPreferencesKey("notifications")
+        val STEP_BASELINE = intPreferencesKey("step_baseline")
 
     }
 
@@ -85,4 +87,17 @@ class PreferencesManager(private val context: Context) {
             it[ONBOARDING_KEY] = true
         }
     }
+    suspend fun saveBaseline(baseline: Int) {
+        context.dataStore.edit { prefs -> prefs[STEP_BASELINE] = baseline }
+    }
+
+    // Return baseline or null if not present
+    suspend fun getBaseline(): Int? {
+        val snapshot = context.dataStore.data.first()
+        return snapshot[STEP_BASELINE]
+    }
+
+    // Optional: flow if you want reactive baseline updates later
+    val baselineFlow = context.dataStore.data.map { it[STEP_BASELINE] }
+
 }

@@ -13,15 +13,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.shubhamdev.stepcounter.ui.theme.DarkGreenBg
-import com.shubhamdev.stepcounter.ui.theme.NeonGreen
-import com.shubhamdev.stepcounter.ui.theme.TextLight
+import com.shubhamdev.stepcounter.ui.theme.StepTheme
+
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -31,22 +29,24 @@ fun EditGoalScreen(
     vm: EditGoalViewModel = hiltViewModel()
 ) {
     val state by vm.state.collectAsState()
+    val colors = MaterialTheme.colorScheme
+    val step = StepTheme.colors
 
     var sliderValue by remember { mutableStateOf(state.goal.toFloat()) }
     var weight by remember { mutableStateOf(state.weight) }
     var stepLength by remember { mutableStateOf(state.stepLength) }
 
     Scaffold(
-        containerColor = DarkGreenBg,
+        containerColor = colors.background,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("Set Your Daily Target", color = Color.White) },
+                title = { Text("Set Your Daily Target", color = colors.onBackground) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = null, tint = Color.White)
+                        Icon(Icons.Default.ArrowBack, contentDescription = null, tint = colors.onBackground)
                     }
                 },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = DarkGreenBg)
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = colors.background)
             )
         }
     ) { padding ->
@@ -60,7 +60,7 @@ fun EditGoalScreen(
             // ---------- BIG GOAL TEXT ----------
             Text(
                 text = sliderValue.roundToInt().toString(),
-                color = NeonGreen,
+                color = colors.primary,
                 fontSize = 52.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.align(Alignment.CenterHorizontally)
@@ -68,7 +68,7 @@ fun EditGoalScreen(
 
             Text(
                 "STEPS/DAY",
-                color = TextLight,
+                color = colors.onSurfaceVariant,
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             )
 
@@ -80,9 +80,9 @@ fun EditGoalScreen(
                 onValueChange = { sliderValue = it },
                 valueRange = 5000f..20000f,
                 colors = SliderDefaults.colors(
-                    thumbColor = NeonGreen,
-                    activeTrackColor = NeonGreen,
-                    inactiveTrackColor = Color(0xFF2A3A32)
+                    thumbColor = colors.primary,
+                    activeTrackColor = colors.primary,
+                    inactiveTrackColor = colors.surfaceVariant
                 )
             )
 
@@ -90,8 +90,8 @@ fun EditGoalScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("5k", color = TextLight)
-                Text("20k", color = TextLight)
+                Text("5k", color = colors.onSurfaceVariant)
+                Text("20k", color = colors.onSurfaceVariant)
             }
 
             Spacer(Modifier.height(30.dp))
@@ -104,7 +104,7 @@ fun EditGoalScreen(
             Spacer(Modifier.height(30.dp))
 
             // ---------- BODY METRICS ----------
-            Text("Body Metrics", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("Body Metrics", color = colors.onBackground, fontSize = 18.sp, fontWeight = FontWeight.Bold)
 
             Spacer(Modifier.height(16.dp))
 
@@ -129,7 +129,7 @@ fun EditGoalScreen(
 
             Text(
                 "We use these metrics to accurately calculate your distance and calories burned.",
-                color = TextLight,
+                color = colors.onSurfaceVariant,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 fontSize = 14.sp
             )
@@ -141,7 +141,7 @@ fun EditGoalScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(30.dp))
-                    .background(NeonGreen)
+                    .background(colors.primary)
                     .clickable {
                         vm.saveGoal(
                             sliderValue.roundToInt(),
@@ -153,7 +153,7 @@ fun EditGoalScreen(
                     .padding(vertical = 16.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text("Save Goal →", color = Color.Black, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text("Save Goal →", color = colors.onPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -193,19 +193,23 @@ fun PresetGoalBox(
     onSelect: (Int) -> Unit,
     highlight: Boolean = false
 ) {
+    val colors = MaterialTheme.colorScheme
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(26.dp))
-            .background(if (selected == value || highlight) NeonGreen.copy(alpha = 0.25f) else Color(0xFF13241C))
+            .background(
+                if (selected == value || highlight) colors.primary.copy(alpha = 0.2f)
+                else colors.surfaceVariant
+            )
             .clickable { onSelect(value) }
             .padding(18.dp)
     ) {
         Column {
-            Text(label.uppercase(), color = TextLight, fontSize = 12.sp)
+            Text(label.uppercase(), color = colors.onSurfaceVariant, fontSize = 12.sp)
             Spacer(Modifier.height(6.dp))
             Text(
                 value.toString(),
-                color = if (selected == value) NeonGreen else Color.White,
+                color = if (selected == value) colors.primary else colors.onBackground,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -215,35 +219,37 @@ fun PresetGoalBox(
 
 @Composable
 fun CustomGoalBox(onSelect: (Int) -> Unit) {
+    val colors = MaterialTheme.colorScheme
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(26.dp))
-            .background(Color(0xFF13241C))
+            .background(colors.surfaceVariant)
             .clickable { onSelect(12000) }
             .padding(18.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Custom", color = Color.White, fontSize = 18.sp)
+            Text("Custom", color = colors.onBackground, fontSize = 18.sp)
             Spacer(Modifier.width(10.dp))
-            Icon(Icons.Default.Edit, contentDescription = null, tint = TextLight)
+            Icon(Icons.Default.Edit, contentDescription = null, tint = colors.onSurfaceVariant)
         }
     }
 }
 
 @Composable
 fun MetricBox(title: String, value: Int, unit: String, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(22.dp))
-            .background(Color(0xFF13241C))
+            .background(colors.surfaceVariant)
             .clickable { onClick() }
             .padding(18.dp)
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(title, color = TextLight)
+            Text(title, color = colors.onSurfaceVariant)
             Spacer(Modifier.height(10.dp))
-            Text(value.toString(), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-            Text(unit, color = TextLight)
+            Text(value.toString(), color = colors.onBackground, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            Text(unit, color = colors.onSurfaceVariant)
         }
     }
 }

@@ -9,6 +9,7 @@ interface StepRepository {
     suspend fun updateStepsForToday(steps: Int)
     fun getTodayStepsFlow(): Flow<Int>
     fun getDailyGoal(): Flow<Int>
+    suspend fun getTodayStepsOnce(): Int
 
     suspend fun getStepsForRange(start: LocalDate, end: LocalDate): List<DailySteps>
     suspend fun getStepsForMonth(month: YearMonth): List<DailySteps>

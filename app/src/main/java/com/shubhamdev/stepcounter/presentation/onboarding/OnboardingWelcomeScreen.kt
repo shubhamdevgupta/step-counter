@@ -11,7 +11,6 @@ import androidx.compose.material3.Button
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -22,16 +21,12 @@ import com.shubhamdev.stepcounter.R
 @Composable
 fun OnboardingWelcomeScreen(onNext: () -> Unit) {
 
-    val darkBg = Color(0xFF112117)
-    val primaryGreen = Color(0xFF36E27B)
-    val disabledDot = Color(0xFF2B3B33)
-    val activeDot = Color(0xFF36E27B)
-    val subtitleColor = Color(0xFF9AA29A)
+    val colors = MaterialTheme.colorScheme
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(darkBg),
+            .background(colors.background),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // Top full image
@@ -50,7 +45,7 @@ fun OnboardingWelcomeScreen(onNext: () -> Unit) {
         Text(
             text = "Track Your Daily Steps\nEasily",
             style = MaterialTheme.typography.headlineLarge.copy(
-                color = Color.White,
+                color = colors.onBackground,
                 fontWeight = FontWeight.Bold,
                 fontSize = 30.sp,
                 lineHeight = 34.sp
@@ -63,7 +58,7 @@ fun OnboardingWelcomeScreen(onNext: () -> Unit) {
         // Subtitle
         Text(
             text = "Stay active, monitor progress, and build\nconsistency.",
-            color = subtitleColor,
+            color = colors.onSurfaceVariant,
             fontSize = 15.sp,
             lineHeight = 20.sp,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -82,7 +77,7 @@ fun OnboardingWelcomeScreen(onNext: () -> Unit) {
                 modifier = Modifier
                     .width(28.dp)
                     .height(10.dp)
-                    .background(activeDot, shape = CircleShape)
+                    .background(colors.primary, shape = CircleShape)
             )
 
             Spacer(modifier = Modifier.width(8.dp))
@@ -91,7 +86,7 @@ fun OnboardingWelcomeScreen(onNext: () -> Unit) {
             Box(
                 modifier = Modifier
                     .size(10.dp)
-                    .background(disabledDot, shape = CircleShape)
+                .background(colors.surfaceVariant, shape = CircleShape)
             )
 
             Spacer(modifier = Modifier.width(8.dp))
@@ -100,7 +95,7 @@ fun OnboardingWelcomeScreen(onNext: () -> Unit) {
             Box(
                 modifier = Modifier
                     .size(10.dp)
-                    .background(disabledDot, shape = CircleShape)
+                .background(colors.surfaceVariant, shape = CircleShape)
             )
         }
 
@@ -113,13 +108,13 @@ fun OnboardingWelcomeScreen(onNext: () -> Unit) {
                 .padding(horizontal = 20.dp)
                 .fillMaxWidth()
                 .height(64.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = primaryGreen),
+            colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary),
             shape = CircleShape,
             elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
         ) {
             Text(
                 text = "Get Started",
-                color = Color.Black,
+                color = colors.onPrimary,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -130,7 +125,7 @@ fun OnboardingWelcomeScreen(onNext: () -> Unit) {
         // Privacy note
         Text(
             text = "\uD83D\uDD12  No login required. Your data stays on device.",
-            color = subtitleColor,
+            color = colors.onSurfaceVariant,
             fontSize = 13.sp
         )
     }

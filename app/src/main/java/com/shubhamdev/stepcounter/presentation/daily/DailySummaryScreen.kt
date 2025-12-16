@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,7 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.shubhamdev.stepcounter.ui.theme.NeonGreen
+import com.shubhamdev.stepcounter.ui.theme.StepTheme
 
 @Composable
 fun DailySummaryScreen(
@@ -46,9 +47,10 @@ fun DailySummaryScreen(
     vm: DailySummaryViewModel = hiltViewModel()
 ) {
     val state by vm.state.collectAsState()
+    val colors = MaterialTheme.colorScheme
 
     Scaffold(
-        containerColor = Color(0xFF0E2218),
+        containerColor = colors.background,
         topBar = {
             Row(
                 Modifier
@@ -59,7 +61,7 @@ fun DailySummaryScreen(
                 Icon(
                     Icons.Default.ArrowBack,
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = colors.onBackground,
                     modifier = Modifier
                         .size(28.dp)
                         .clickable { navController.popBackStack() }
@@ -67,7 +69,7 @@ fun DailySummaryScreen(
                 Spacer(Modifier.width(12.dp))
                 Text(
                     text = "Today's Summary",
-                    color = Color.White,
+                    color = colors.onBackground,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -99,7 +101,7 @@ fun DailySummaryScreen(
 
             Text(
                 "Activity Timeline",
-                color = Color.White,
+                color = colors.onBackground,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -110,7 +112,7 @@ fun DailySummaryScreen(
 
             Text(
                 "Daily Badges",
-                color = Color.White,
+                color = colors.onBackground,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -127,44 +129,46 @@ fun DailySummaryScreen(
 
 @Composable
 fun StatsRow(state: DailySummaryState) {
+    val colors = MaterialTheme.colorScheme
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        StatBox("📍", "${"%.1f".format(state.distanceKm)} km")
-        StatBox("🔥", "${state.calories} kcal")
-        StatBox("⏱", "${state.activeMinutes} min")
+        StatBox("📍", "${"%.1f".format(state.distanceKm)} km", colors)
+        StatBox("🔥", "${state.calories} kcal", colors)
+        StatBox("⏱", "${state.activeMinutes} min", colors)
     }
 }
 
 @Composable
-fun StatBox(icon: String, value: String) {
+fun StatBox(icon: String, value: String, colors: androidx.compose.material3.ColorScheme = MaterialTheme.colorScheme) {
     Column(
         Modifier
             .clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFF12261B))
+            .background(colors.surface)
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(icon, fontSize = 26.sp)
-        Text(value, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(value, color = colors.onBackground, fontSize = 18.sp, fontWeight = FontWeight.Bold)
     }
 }
 
 @Composable
 fun AchievementCard(state: DailySummaryState) {
+    val colors = MaterialTheme.colorScheme
     Box(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))
-            .background(Color(0xFF123021))
+            .background(colors.surfaceVariant)
             .padding(18.dp)
     ) {
         Column {
-            Text("Great job!", color = NeonGreen, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text("Great job!", color = colors.primary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
             Text(
                 "You walked more than ${(state.steps * 100 / state.goal)}% of your goal!",
-                color = Color.White,
+                color = colors.onBackground,
                 fontSize = 14.sp
             )
         }
@@ -174,11 +178,13 @@ fun AchievementCard(state: DailySummaryState) {
 @Composable
 fun TimelineGraph(values: List<Int>) {
 
+    val colors = MaterialTheme.colorScheme
+    val stepColors = StepTheme.colors
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
             .height(140.dp)
-            .background(Color(0xFF12261B), RoundedCornerShape(22.dp))
+            .background(colors.surface, RoundedCornerShape(22.dp))
             .padding(12.dp)
     ) {
         if (values.isEmpty()) return@Canvas
@@ -195,28 +201,29 @@ fun TimelineGraph(values: List<Int>) {
             else path.lineTo(x, y)
         }
 
-        drawPath(path, NeonGreen, style = Stroke(width = 6f, cap = StrokeCap.Round))
+        drawPath(path, stepColors.chartEnd, style = Stroke(width = 6f, cap = StrokeCap.Round))
     }
 }
 
 @Composable
 fun DailyBadgeItem(badge: DailyBadge) {
+    val colors = MaterialTheme.colorScheme
     Column(
         Modifier
             .clip(RoundedCornerShape(22.dp))
-            .background(Color(0xFF102418))
+            .background(colors.surfaceVariant)
             .padding(14.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(
             painterResource(id = badge.icon),
             contentDescription = null,
-            tint = if (badge.achieved) NeonGreen else Color.Gray,
+            tint = if (badge.achieved) colors.primary else colors.onSurfaceVariant,
             modifier = Modifier.size(36.dp)
         )
         Spacer(Modifier.height(6.dp))
-        Text(badge.title, color = Color.White, fontWeight = FontWeight.Bold)
-        Text(badge.description, color = Color.LightGray, fontSize = 12.sp)
+        Text(badge.title, color = colors.onBackground, fontWeight = FontWeight.Bold)
+        Text(badge.description, color = colors.onSurfaceVariant, fontSize = 12.sp)
     }
 }
 
@@ -225,6 +232,8 @@ fun DailyBadgeItem(badge: DailyBadge) {
 fun StepsCircleBig(steps: Int, goal: Int) {
 
     val progress = (steps.toFloat() / goal).coerceIn(0f, 1f)
+    val colors = MaterialTheme.colorScheme
+    val stepColors = StepTheme.colors
 
     Box(
         Modifier.fillMaxWidth(),
@@ -233,8 +242,8 @@ fun StepsCircleBig(steps: Int, goal: Int) {
 
         CircularProgressIndicator(
             progress = progress,
-            color = NeonGreen,
-            trackColor = Color(0xFF183226),
+            color = stepColors.chartEnd,
+            trackColor = colors.surfaceVariant,
             strokeWidth = 22.dp,
             modifier = Modifier.size(260.dp),
             strokeCap = StrokeCap.Round
@@ -243,13 +252,13 @@ fun StepsCircleBig(steps: Int, goal: Int) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 steps.toString(),
-                color = Color.White,
+                color = colors.onBackground,
                 fontSize = 44.sp,
                 fontWeight = FontWeight.Bold
             )
             Text(
                 "of $goal steps",
-                color = Color.LightGray,
+                color = colors.onSurfaceVariant,
                 fontSize = 16.sp
             )
         }

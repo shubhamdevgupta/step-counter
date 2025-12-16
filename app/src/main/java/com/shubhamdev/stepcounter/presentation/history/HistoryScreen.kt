@@ -5,6 +5,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.shubhamdev.stepcounter.ui.theme.StepTheme
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.*
@@ -37,182 +39,193 @@ fun HistoryScreen(
     viewModel: HistoryViewModel = hiltViewModel()
 ) {
     val ui by viewModel.uiState.collectAsState()
-
-    val bg = Color(0xFF0E2218)
-    val neon = Color(0xFF36E27B)
-    val subtitle = Color(0xFFA7B2A9)
-    val cardBg = Color(0xFF13241C)
+    val colors = MaterialTheme.colorScheme
+    val subtitle = colors.onSurfaceVariant
 
     Scaffold(
-        containerColor = bg,
+        containerColor = colors.background,
         topBar = {
             TopAppBar(
-                title = { Text("History", color = Color.White) },
+                title = { Text("History", color = colors.onBackground) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
                         Icon(
                             Icons.Default.ArrowBack,
                             contentDescription = null,
-                            tint = Color.White
+                            tint = colors.onBackground
                         )
                     }
                 },
-                actions = {
-                    // Optional menu/filters
-                },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = bg,
-                    titleContentColor = Color.White,
-                    navigationIconContentColor = Color.White,
-                    actionIconContentColor = Color.White
+                    containerColor = colors.background
                 )
             )
         }
-    )  { padding ->
-        Column(
+    ) { padding ->
+
+        LazyColumn(
             modifier = Modifier
-                .padding(padding)
                 .fillMaxSize()
-                .padding(20.dp)
+                .padding(padding),
+            contentPadding = PaddingValues(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
 
-            // Weekly / Monthly Tabs
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Weekly",
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.headlineSmall
-                )
-                // week navigator
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { viewModel.prevWeek() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = null, tint = subtitle)
+            /** ---------------- WEEK HEADER ---------------- */
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Weekly",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.onBackground
+                    )
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { viewModel.prevWeek() }) {
+                            Icon(Icons.Default.ArrowBack, null, tint = subtitle)
+                        }
+                        Text(formatWeekRange(ui.currentWeekStart), color = subtitle)
+                        IconButton(onClick = { viewModel.nextWeek() }) {
+                            Icon(Icons.Default.ArrowForward, null, tint = subtitle)
+                        }
+                    }
+                }
+            }
+
+            /** ---------------- TOTAL STEPS ---------------- */
+            item {
+                Column {
+                    Text(
+                        "%,d".format(ui.weeklyTotal),
+                        style = MaterialTheme.typography.headlineLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.onBackground
+                    )
+                    Text("Total Steps", color = subtitle)
+                }
+            }
+
+            /** ---------------- BAR CHART ---------------- */
+            item {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = colors.surface)
+                ) {
+                    BarChartWeekly(data = ui.weeklySteps)
+                }
+            }
+
+            /** ---------------- STATS ---------------- */
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    StatCard(
+                        title = ui.calories.toString(),
+                        subtitle = "Calories Burned",
+                        modifier = Modifier.weight(1f)
+                    )
+                    StatCard(
+                        title = "%.1f".format(ui.distance),
+                        subtitle = "Distance (km)",
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+
+            /** ---------------- DAILY AVERAGE ---------------- */
+            item {
+                Card(
+                    shape = RoundedCornerShape(14.dp),
+                    colors = CardDefaults.cardColors(containerColor = colors.surface),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text("Daily Average", fontWeight = FontWeight.Bold)
+                            Text("Last 7 Days", color = subtitle)
+                        }
+                        Text(
+                            "%,d".format(ui.weeklyAverage),
+                            fontWeight = FontWeight.Bold,
+                            color = colors.onBackground
+                        )
+                    }
+                }
+            }
+
+            /** ---------------- MONTHLY OVERVIEW ---------------- */
+            item {
+                Text("Monthly Overview", color = subtitle)
+            }
+
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = { viewModel.prevMonth() }) {
+                        Icon(Icons.Default.ArrowBack, null, tint = subtitle)
                     }
                     Text(
-                        text = formatWeekRange(ui.currentWeekStart),
-                        color = subtitle
+                        "${ui.currentMonth.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${ui.currentMonth.year}",
+                        fontWeight = FontWeight.Bold,
+                        color = colors.onBackground
                     )
-                    IconButton(onClick = { viewModel.nextWeek() }) {
-                        Icon(Icons.Default.ArrowForward, contentDescription = null, tint = subtitle)
+                    IconButton(onClick = { viewModel.nextMonth() }) {
+                        Icon(Icons.Default.ArrowForward, null, tint = subtitle)
                     }
                 }
             }
 
-            Spacer(Modifier.height(12.dp))
-
-            // Total steps
-            Text(
-                text = "%,d".format(ui.weeklyTotal),
-                color = Color.White,
-                fontWeight = FontWeight.Bold,
-                style = MaterialTheme.typography.headlineLarge
-            )
-            Text("Total Steps", color = subtitle)
-
-            Spacer(Modifier.height(16.dp))
-
-            // Bar chart card
-            Card(
-                colors = CardDefaults.cardColors(containerColor = cardBg),
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(180.dp)
-            ) {
-                BarChartWeekly(data = ui.weeklySteps)
-            }
-
-            Spacer(Modifier.height(16.dp))
-
-            // Stats cards row
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatCard(
-                    title = "${ui.calories}",
-                    subtitle = "Calories Burned",
-                    modifier = Modifier.weight(1f)
-                )
-                StatCard(
-                    title = "%.1f".format(ui.distance),
-                    subtitle = "Total Distance (km)",
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            Spacer(Modifier.height(12.dp))
-
-            // Daily Average
-            Card(
-                colors = CardDefaults.cardColors(containerColor = cardBg),
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+            /** ---------------- ACTIVITY INTENSITY ---------------- */
+            item {
+                Card(
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = colors.surface),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column {
-                        Text("Daily Average", color = Color.White, fontWeight = FontWeight.Bold)
-                        Text("Last 7 days", color = subtitle)
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            "Activity Intensity",
+                            fontWeight = FontWeight.Bold,
+                            color = colors.onBackground
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        MonthlyHeatmap(data = ui.monthlySteps)
                     }
-                    Text("%,d".format(ui.weeklyAverage), color = Color.White, fontWeight = FontWeight.Bold)
                 }
             }
 
-            Spacer(Modifier.height(24.dp))
-
-            // Monthly overview label
-            Text("Monthly Overview", color = subtitle)
-
-            Spacer(Modifier.height(12.dp))
-
-            // Month selector & heatmap card
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(onClick = { viewModel.prevMonth() }) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = null, tint = subtitle)
-                }
-                Text(
-                    text = ui.currentMonth.month.getDisplayName(TextStyle.FULL, Locale.getDefault()) + " " + ui.currentMonth.year,
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold
-                )
-                IconButton(onClick = { viewModel.nextMonth() }) {
-                    Icon(Icons.Default.ArrowForward, contentDescription = null, tint = subtitle)
+            /** ---------------- BEST DAY ---------------- */
+            item {
+                ui.bestDay?.let {
+                    BestDayCard(best = it)
                 }
             }
 
-            Spacer(Modifier.height(8.dp))
-
-            Card(
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = cardBg)
-            ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Text("Activity Intensity", color = Color.White, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(12.dp))
-                    MonthlyHeatmap(data = ui.monthlySteps)
-                }
-            }
-
-            Spacer(Modifier.height(14.dp))
-
-            // Best day card
-            if (ui.bestDay != null) {
-                BestDayCard(best = ui.bestDay!!)
+            /** bottom padding */
+            item {
+                Spacer(Modifier.height(24.dp))
             }
         }
     }
 }
+
 
 // Helper: format week range
 private fun formatWeekRange(start: java.time.LocalDate): String {
@@ -237,6 +250,9 @@ private fun BarChartWeekly(data: List<DailySteps>) {
     // compute max for scaling
     val max = (list.maxOfOrNull { it.steps } ?: 1).coerceAtLeast(1)
 
+    val colors = MaterialTheme.colorScheme
+    val stepColors = StepTheme.colors
+
     Row(
         modifier = Modifier
             .fillMaxSize()
@@ -258,14 +274,14 @@ private fun BarChartWeekly(data: List<DailySteps>) {
                         .clip(RoundedCornerShape(8.dp))
                         .background(
                             brush = Brush.verticalGradient(
-                                colors = listOf(Color(0xFF36D7E2), Color(0xFF36E27B))
+                                colors = listOf(stepColors.chartStart, stepColors.chartEnd)
                             )
                         )
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = day.date.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, Locale.getDefault()).substring(0,1),
-                    color = Color(0xFFA7B2A9)
+                    color = colors.onSurfaceVariant
                 )
             }
         }
@@ -278,13 +294,13 @@ private fun StatCard(title: String, subtitle: String, modifier: Modifier = Modif
         modifier = modifier
             .height(110.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(Color(0xFF13241C))
+            .background(MaterialTheme.colorScheme.surface)
             .padding(12.dp)
     ) {
         Column {
-            Text(title, color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineSmall)
+            Text(title, color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.height(8.dp))
-            Text(subtitle, color = Color(0xFFA7B2A9))
+            Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -315,15 +331,16 @@ private fun MonthlyHeatmap(data: List<DailySteps>) {
     }
 
     // Render grid with 7 columns (weekdays)
+    val colors = MaterialTheme.colorScheme
     LazyVerticalGrid(columns = GridCells.Fixed(7), modifier = Modifier.height(120.dp)) {
         items(items.size) { idx ->
             val level = items[idx]
             val color = when (level) {
-                0 -> Color(0xFF10221A)
-                1 -> Color(0xFF123022)
-                2 -> Color(0xFF164833)
-                3 -> Color(0xFF1E6B4F)
-                else -> Color(0xFF36E27B)
+                0 -> colors.surfaceVariant
+                1 -> colors.surface
+                2 -> colors.surface.copy(alpha = 0.9f)
+                3 -> StepTheme.colors.chartStart
+                else -> StepTheme.colors.chartEnd
             }
             Box(
                 modifier = Modifier
@@ -338,6 +355,9 @@ private fun MonthlyHeatmap(data: List<DailySteps>) {
 
 @Composable
 private fun BestDayCard(best: DailySteps) {
+    val surface = MaterialTheme.colorScheme.surface
+    val onBackground = MaterialTheme.colorScheme.onBackground
+    val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
     Card(
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
@@ -349,15 +369,15 @@ private fun BestDayCard(best: DailySteps) {
             modifier = Modifier
                 .fillMaxSize()
                 .drawBehind {
-                    drawRoundRect(color = Color(0xFF13241C), cornerRadius = androidx.compose.ui.geometry.CornerRadius(14f, 14f))
+                    drawRoundRect(color = surface, cornerRadius = androidx.compose.ui.geometry.CornerRadius(14f, 14f))
                 }
                 .padding(16.dp)
         ) {
             Column {
-                Text("Best Day This Month", color = Color.White, fontWeight = FontWeight.Medium)
+                Text("Best Day This Month", color = onBackground, fontWeight = FontWeight.Medium)
                 Spacer(Modifier.height(8.dp))
-                Text("%,d".format(best.steps), color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineMedium)
-                Text(best.date.format(DateTimeFormatter.ofPattern("EEEE, MMM d")), color = Color(0xFFA7B2A9))
+                Text("%,d".format(best.steps), color = onBackground, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineMedium)
+                Text(best.date.format(DateTimeFormatter.ofPattern("EEEE, MMM d")), color = onSurfaceVariant)
             }
         }
     }

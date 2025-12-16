@@ -6,11 +6,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.Image
 import androidx.compose.ui.text.SpanStyle
@@ -25,15 +25,12 @@ import com.shubhamdev.stepcounter.R
 @Composable
 fun OnboardingWhyScreen(onNext: () -> Unit) {
 
-    val bg = Color(0xFF0E2218)
-    val neon = Color(0xFF36E27B)
-    val subtitleColor = Color(0xFFA7B2A9)
-    val cardBg = Color(0xFF14261D)
+    val colors = MaterialTheme.colorScheme
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(bg)
+            .background(colors.background)
             .padding(horizontal = 20.dp)
     ) {
 
@@ -45,8 +42,8 @@ fun OnboardingWhyScreen(onNext: () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("←", color = Color.White, fontSize = 26.sp)
-            Text("Skip", color = subtitleColor, fontSize = 16.sp)
+            Text("←", color = colors.onBackground, fontSize = 26.sp)
+            Text("Skip", color = colors.onSurfaceVariant, fontSize = 16.sp)
         }
 
         Spacer(modifier = Modifier.height(30.dp))
@@ -55,11 +52,11 @@ fun OnboardingWhyScreen(onNext: () -> Unit) {
         Text(
             buildAnnotatedString {
                 append("Why Track\n")
-                withStyle(SpanStyle(color = neon)) {
+                withStyle(SpanStyle(color = colors.primary)) {
                     append("Steps?")
                 }
             },
-            color = Color.White,
+            color = colors.onBackground,
             fontSize = 34.sp,
             fontWeight = FontWeight.Bold,
             lineHeight = 38.sp
@@ -91,11 +88,11 @@ fun OnboardingWhyScreen(onNext: () -> Unit) {
         Text(
             text = buildAnnotatedString {
                 append("Your daily steps help you live ")
-                withStyle(SpanStyle(color = neon, fontWeight = FontWeight.Bold)) {
+                withStyle(SpanStyle(color = colors.primary, fontWeight = FontWeight.Bold)) {
                     append("healthier.")
                 }
             },
-            color = subtitleColor,
+            color = colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
             fontSize = 15.sp,
             modifier = Modifier.fillMaxWidth()
@@ -124,9 +121,9 @@ fun OnboardingWhyScreen(onNext: () -> Unit) {
                 .fillMaxWidth()
                 .height(65.dp),
             shape = RoundedCornerShape(40.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = neon)
+            colors = ButtonDefaults.buttonColors(containerColor = colors.primary, contentColor = colors.onPrimary)
         ) {
-            Text("Continue", color = Color.Black, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text("Continue", color = colors.onPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -135,14 +132,13 @@ fun OnboardingWhyScreen(onNext: () -> Unit) {
 
 @Composable
 fun BenefitCard(icon: Int, title: String, subtitle: String) {
-    val cardBg = Color(0xFF14261D)
-    val subtitleColor = Color(0xFFA7B2A9)
+    val colors = MaterialTheme.colorScheme
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 10.dp)
-            .background(cardBg, RoundedCornerShape(20.dp))
+            .background(colors.surface, RoundedCornerShape(20.dp))
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -151,7 +147,7 @@ fun BenefitCard(icon: Int, title: String, subtitle: String) {
         Box(
             modifier = Modifier
                 .size(52.dp)
-                .background(Color(0xFF1D3A2C), CircleShape),
+                .background(colors.surfaceVariant, CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Image(
@@ -164,20 +160,21 @@ fun BenefitCard(icon: Int, title: String, subtitle: String) {
         Spacer(modifier = Modifier.width(14.dp))
 
         Column {
-            Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            Text(subtitle, color = subtitleColor, fontSize = 14.sp)
+            Text(title, color = colors.onBackground, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text(subtitle, color = colors.onSurfaceVariant, fontSize = 14.sp)
         }
     }
 }
 
 @Composable
 fun PaginationDot(active: Boolean) {
+    val colors = MaterialTheme.colorScheme
     Box(
         modifier = Modifier
             .width(if (active) 28.dp else 10.dp)
             .height(10.dp)
             .background(
-                color = if (active) Color(0xFF36E27B) else Color(0xFF2B3B33),
+                color = if (active) colors.primary else colors.surfaceVariant,
                 shape = CircleShape
             )
     )

@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +47,7 @@ import androidx.navigation.NavController
 import com.shubhamdev.stepcounter.R
 import com.shubhamdev.stepcounter.core.navigation.Screen
 import com.shubhamdev.stepcounter.core.util.ServiceHelper
+import com.shubhamdev.stepcounter.ui.theme.StepTheme
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.TextStyle
@@ -72,7 +74,7 @@ fun DashboardScreen(
     }
 
     Scaffold(
-        containerColor = Color(0xFF0E2218),
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = { BottomNavBar(navController, current = Screen.Dashboard.route) }
     ) { padding ->
 
@@ -148,29 +150,28 @@ private fun DashboardHeader(onSettingsClick: () -> Unit) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
 
         Column {
-            Text("$month ${date.dayOfMonth}, $dayName", color = Color(0xFFA7B2A9), fontSize = 14.sp)
+            Text("$month ${date.dayOfMonth}, $dayName", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
             Spacer(Modifier.height(6.dp))
             Text(
                 "$greeting\nWalker!",
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onBackground,
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold
             )
         }
 
-        // Settings button
         Box(
             modifier = Modifier
                 .size(48.dp)
                 .clip(CircleShape)
-                .background(Color(0xFF1A2E25))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
                 .clickable { onSettingsClick() },
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 Icons.Outlined.Settings,
                 contentDescription = null,
-                tint = Color.White,
+                tint = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.size(26.dp)
             )
         }
@@ -184,25 +185,27 @@ private fun StepProgressCircle(
     progress: Float,
     onClick: () -> Unit
 ) {
-
+    val colors = MaterialTheme.colorScheme
+    val stepColors = StepTheme.colors
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick() },   // FULL CIRCLE IS CLICKABLE
+            .padding(vertical = 10.dp)
+            .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
 
         CircularProgressIndicator(
-            progress = progress,
-            color = Color(0xFF36D7E2),
+            progress = 1f,
+            color = colors.surfaceVariant,
             strokeWidth = 22.dp,
             modifier = Modifier.size(270.dp),
             strokeCap = StrokeCap.Round
         )
 
         CircularProgressIndicator(
-            progress = 1f,
-            color = Color(0xFF23372E),
+            progress = progress,
+            color = stepColors.chartStart,
             strokeWidth = 22.dp,
             modifier = Modifier.size(270.dp),
             strokeCap = StrokeCap.Round
@@ -210,12 +213,12 @@ private fun StepProgressCircle(
 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
 
-            Text("🚶", fontSize = 40.sp)
+            Text("🚶", fontSize = 38.sp)
 
             Text(
                 text = steps.toString(),
-                color = Color.White,
-                fontSize = 44.sp,
+                color = colors.onBackground,
+                fontSize = 46.sp,
                 fontWeight = FontWeight.Bold
             )
 
@@ -223,20 +226,22 @@ private fun StepProgressCircle(
                 modifier = Modifier
                     .padding(top = 6.dp)
                     .clip(RoundedCornerShape(20.dp))
-                    .background(Color(0xFF1A2E25))
+                    .background(colors.surfaceVariant)
                     .padding(horizontal = 16.dp, vertical = 6.dp)
             ) {
-                Text("Goal: $goal", color = Color(0xFFA7B2A9))
+                Text("Goal: $goal", color = colors.onSurfaceVariant)
             }
         }
     }
 }
 
+
 @Composable
 private fun TrackingCard(isTracking: Boolean, onToggle: () -> Unit) {
 
-    val activeColor = Color(0xFF36E27B)
-    val idleColor = Color(0xFF1A2E25)
+    val colors = MaterialTheme.colorScheme
+    val activeColor = colors.primary
+    val idleColor = colors.surfaceVariant
 
     val statusColor by animateColorAsState(if (isTracking) activeColor else idleColor)
 
@@ -244,7 +249,7 @@ private fun TrackingCard(isTracking: Boolean, onToggle: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(40.dp))
-            .background(Color(0xFF0C1F16))
+            .background(colors.surface)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -265,7 +270,7 @@ private fun TrackingCard(isTracking: Boolean, onToggle: () -> Unit) {
 
         Text(
             if (isTracking) "Tracking Active" else "Tracking Paused",
-            color = Color.White,
+            color = colors.onBackground,
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold
         )
@@ -276,7 +281,7 @@ private fun TrackingCard(isTracking: Boolean, onToggle: () -> Unit) {
             modifier = Modifier
                 .size(10.dp)
                 .clip(CircleShape)
-                .background(if (isTracking) Color(0xFF36E27B) else Color.Gray)
+                .background(if (isTracking) colors.primary else colors.onSurfaceVariant)
         )
     }
 }
@@ -284,81 +289,79 @@ private fun TrackingCard(isTracking: Boolean, onToggle: () -> Unit) {
 @Composable
 private fun StatsRow(steps: Int) {
     val calories = (steps * 0.04).roundToInt()
-    val distanceKm = (steps * 0.0008)
+    val distanceKm = steps * 0.0008
     val minutes = (steps * 0.008).roundToInt()
 
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-
-        StatsCard(icon = "🔥", value = calories.toString(), label = "KCAL")
-        StatsCard(icon = "📍", value = "%.1f".format(distanceKm), label = "KM")
-        StatsCard(icon = "⏱", value = minutes.toString(), label = "MIN")
+        StatsCard("🔥", calories.toString(), "KCAL", Modifier.weight(1f))
+        StatsCard("📍", "%.1f".format(distanceKm), "KM", Modifier.weight(1f))
+        StatsCard("⏱", minutes.toString(), "MIN", Modifier.weight(1f))
     }
 }
 
+
 @Composable
-private fun StatsCard(icon: String, value: String, label: String) {
+private fun StatsCard(
+    icon: String,
+    value: String,
+    label: String,
+    modifier: Modifier = Modifier
+) {
     Box(
-        modifier = Modifier
-            .padding(6.dp)
+        modifier = modifier
             .clip(RoundedCornerShape(22.dp))
-            .background(Color(0xFF13241C))
+            .background(MaterialTheme.colorScheme.surface)
             .padding(vertical = 20.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(icon, fontSize = 26.sp)
             Spacer(Modifier.height(6.dp))
-            Text(value, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Text(label, color = Color(0xFFA7B2A9), fontSize = 13.sp)
+            Text(value, color = MaterialTheme.colorScheme.onBackground, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
         }
     }
 }
 
+
 @Composable
 fun BottomNavBar(navController: NavController, current: String) {
-    val bg = Color(0xFF0C1F16)
-    val neon = Color(0xFF36E27B)
+
+    val colors = MaterialTheme.colorScheme
+    val neon = colors.primary
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 12.dp)
             .clip(RoundedCornerShape(40.dp))
-            .background(bg)
-            .padding(16.dp)
+            .background(colors.surface)
+            .padding(vertical = 12.dp)
     ) {
-
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceAround
+            horizontalArrangement = Arrangement.SpaceAround,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-
             BottomBarIcon(
                 icon = Icons.Default.Home,
                 label = "Home",
                 isActive = current == Screen.Dashboard.route
-            ) {
-                navController.navigate(Screen.Dashboard.route)
-            }
+            ) { navController.navigate(Screen.Dashboard.route) }
 
             BottomBarIcon(
                 icon = Icons.Default.DateRange,
                 label = "History",
                 isActive = current == Screen.History.route
-            ) {
-                navController.navigate(Screen.History.route)
-            }
+            ) { navController.navigate(Screen.History.route) }
 
             BottomBarIcon(
                 iconRes = R.drawable.graph,
                 label = "Stats",
                 isActive = current == Screen.Achievements.route
-            ) {
-                navController.navigate(Screen.Achievements.route)
-            }
+            ) { navController.navigate(Screen.Achievements.route) }
         }
     }
 }
@@ -372,7 +375,7 @@ private fun BottomBarIcon(
     onClick: () -> Unit
 ) {
 
-    val neon = Color(0xFF36E27B)
+    val colors = MaterialTheme.colorScheme
 
     Column(
         modifier = Modifier.clickable { onClick() },
@@ -382,7 +385,7 @@ private fun BottomBarIcon(
             modifier = Modifier
                 .size(if (isActive) 48.dp else 38.dp)
                 .clip(CircleShape)
-                .background(if (isActive) neon else Color.Transparent),
+                .background(if (isActive) colors.primary else Color.Transparent),
             contentAlignment = Alignment.Center
         ) {
             when {
@@ -390,7 +393,7 @@ private fun BottomBarIcon(
                     Icon(
                         icon,
                         contentDescription = null,
-                        tint = if (isActive) Color.Black else Color.White,
+                        tint = if (isActive) colors.onPrimary else colors.onBackground,
                         modifier = Modifier.size(22.dp)
                     )
                 }
@@ -399,7 +402,7 @@ private fun BottomBarIcon(
                     Icon(
                         painter = painterResource(id = iconRes),
                         contentDescription = null,
-                        tint = if (isActive) Color.Black else Color.White,
+                        tint = if (isActive) colors.onPrimary else colors.onBackground,
                         modifier = Modifier.size(22.dp)
                     )
                 }

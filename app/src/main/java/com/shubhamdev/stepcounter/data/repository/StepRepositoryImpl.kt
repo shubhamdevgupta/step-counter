@@ -48,6 +48,10 @@ class StepRepositoryImpl @Inject constructor(
     override fun getDailyGoal(): Flow<Int> {
         return prefs.dailyGoalFlow      // <- this fixes your crash
     }
+    override suspend fun getTodayStepsOnce(): Int {
+        val today = getTodayDate()
+        return stepsDao.getStepsByDate(today)?.steps ?: 0
+    }
     override suspend fun getStepsForRange(start: LocalDate, end: LocalDate): List<DailySteps> {
         return stepsDao.getStepsBetween(start.toString(), end.toString())
             .map {

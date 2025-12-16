@@ -8,10 +8,10 @@
             <InsightsFilterSettings>
               <option name="connection">
                 <ConnectionSetting>
-                  <option name="appId" value="PLACEHOLDER" />
-                  <option name="mobileSdkAppId" value="" />
-                  <option name="projectId" value="" />
-                  <option name="projectNumber" value="" />
+                  <option name="appId" value="com.shubhamdev.stepcounter" />
+                  <option name="mobileSdkAppId" value="1:149829529276:android:56031b7146f77cc6a7eab9" />
+                  <option name="projectId" value="autocapture-2f9a7" />
+                  <option name="projectNumber" value="149829529276" />
                 </ConnectionSetting>
               </option>
               <option name="signal" value="SIGNAL_UNSPECIFIED" />

@@ -1,6 +1,7 @@
 package com.shubhamdev.stepcounter
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.Surface
@@ -13,6 +14,7 @@ import com.shubhamdev.stepcounter.core.util.ServiceHelper
 import com.shubhamdev.stepcounter.data.DebugLogger
 import com.shubhamdev.stepcounter.data.datastore.PreferencesManager
 import com.shubhamdev.stepcounter.ui.theme.StepCounterTheme
+import com.shubhamdev.stepcounter.ui.theme.StepTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -39,13 +41,13 @@ class MainActivity : ComponentActivity() {
             }
 
         setContent {
-            val navController = rememberNavController()
-            AppNavGraph(
-                navController = navController,
-                onboardingCompletedFlow = onboardingCompletedFlow,
-                        prefs = prefs
-
-            )
+            StepTheme {
+                val navController = rememberNavController()
+                AppNavGraph(
+                    navController = navController,
+                    onboardingCompletedFlow = onboardingCompletedFlow,
+                    prefs = prefs
+                )
         }
     }
 }
@@ -57,4 +59,5 @@ fun DefaultPreview() {
     StepCounterTheme {
         // small preview; optionally call AppNavGraph with a fake NavController
     }
+}
 }

@@ -91,7 +91,8 @@ dependencies {
     // Firebase (Clean TOML Version)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
-    implementation(libs.firebase.database)
+    implementation(libs.firebase.database)          // base
+    implementation("com.google.firebase:firebase-database-ktx") // ensure ktx for logging helper
 
     // Tests
     testImplementation(libs.junit)

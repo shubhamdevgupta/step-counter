@@ -30,7 +30,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.shubhamdev.stepcounter.R
 import com.shubhamdev.stepcounter.core.navigation.Screen
-import com.shubhamdev.stepcounter.ui.theme.*
+import com.shubhamdev.stepcounter.ui.theme.StepTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,18 +40,19 @@ fun SettingsScreen(
 ) {
     val state by vm.uiState.collectAsState()
     val context = LocalContext.current
+    val colors = MaterialTheme.colorScheme
 
     Scaffold(
-        containerColor = DarkGreenBg,
+        containerColor = colors.background,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("Settings", color = Color.White) },
+                title = { Text("Settings", color = colors.onBackground) },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = null, tint = Color.White)
+                        Icon(Icons.Default.ArrowBack, contentDescription = null, tint = colors.onBackground)
                     }
                 },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = DarkGreenBg)
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = colors.background)
             )
         }
     ) { padding ->
@@ -75,14 +76,14 @@ fun SettingsScreen(
                     onClick = { navController.navigate(Screen.Goal.route) }
                 )
 
-                Divider(color = DarkGreenBg.copy(alpha = 0.4f))
+                Divider(color = colors.surfaceVariant)
 
                 UnitToggleRow(
                     isKm = state.unitKm,
                     onChange = { vm.updateUnitKm(it) }
                 )
 
-                Divider(color = DarkGreenBg.copy(alpha = 0.4f))
+                Divider(color = colors.surfaceVariant)
 
                 ToggleRow(
                     iconRes = R.drawable.vibration,
@@ -91,7 +92,7 @@ fun SettingsScreen(
                     onChange = { vm.updateVibration(it) }
                 )
 
-                Divider(color = DarkGreenBg.copy(alpha = 0.4f))
+                Divider(color = colors.surfaceVariant)
 
                 ToggleRow(
                     icon = Icons.Default.Notifications,
@@ -115,7 +116,7 @@ fun SettingsScreen(
                     navController.navigate(Screen.About.route)
                 }
 
-                Divider(color = DarkGreenBg.copy(alpha = 0.4f))
+                Divider(color = colors.surfaceVariant)
 
                 SettingsRow(
                     icon = Icons.Default.Star,
@@ -124,7 +125,7 @@ fun SettingsScreen(
                     openPlayStore(context)
                 }
 
-                Divider(color = DarkGreenBg.copy(alpha = 0.4f))
+                Divider(color = colors.surfaceVariant)
 
                 SettingsRow(
                     icon = Icons.Default.Share,
@@ -133,7 +134,7 @@ fun SettingsScreen(
                     shareApp(context)
                 }
 
-                Divider(color = DarkGreenBg.copy(alpha = 0.4f))
+                Divider(color = colors.surfaceVariant)
             }
 
             Spacer(Modifier.height(30.dp))
@@ -148,11 +149,12 @@ fun SettingsCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val colors = MaterialTheme.colorScheme
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(26.dp))
-            .background(CardGreen)
+            .background(colors.surface)
             .padding(16.dp)
     ) {
         content()
@@ -161,9 +163,10 @@ fun SettingsCard(
 
 @Composable
 fun SectionTitle(text: String) {
+    val colors = MaterialTheme.colorScheme
     Text(
         text,
-        color = TextLight,
+        color = colors.onSurfaceVariant,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(bottom = 12.dp)
     )
@@ -177,6 +180,7 @@ fun SettingsRow(
     subtitle: String? = null,
     onClick: () -> Unit
 ) {
+    val colors = MaterialTheme.colorScheme
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -187,13 +191,13 @@ fun SettingsRow(
 
         when {
             icon != null -> {
-                Icon(icon, contentDescription = null, tint = NeonGreen, modifier = Modifier.size(32.dp))
+                Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(32.dp))
             }
             iconRes != null -> {
                 Icon(
                     painter = painterResource(id = iconRes),
                     contentDescription = null,
-                    tint = NeonGreen,
+                    tint = colors.primary,
                     modifier = Modifier.size(32.dp)
                 )
             }
@@ -202,11 +206,11 @@ fun SettingsRow(
         Spacer(Modifier.width(16.dp))
 
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, color = Color.White, fontSize = 18.sp)
-            subtitle?.let { Text(it, color = TextLight, fontSize = 14.sp) }
+            Text(title, color = colors.onBackground, fontSize = 18.sp)
+            subtitle?.let { Text(it, color = colors.onSurfaceVariant, fontSize = 14.sp) }
         }
 
-        Icon(Icons.Default.KeyboardArrowRight, contentDescription = null, tint = TextLight)
+        Icon(Icons.Default.KeyboardArrowRight, contentDescription = null, tint = colors.onSurfaceVariant)
     }
 }
 
@@ -218,23 +222,26 @@ fun ToggleRow(
     checked: Boolean,
     onChange: (Boolean) -> Unit
 ) {
+    val colors = MaterialTheme.colorScheme
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         when {
-            icon != null -> Icon(icon, contentDescription = null, tint = NeonGreen, modifier = Modifier.size(32.dp))
+            icon != null -> Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(32.dp))
             iconRes != null -> Icon(
                 painter = painterResource(id = iconRes),
                 contentDescription = null,
-                tint = NeonGreen,
+                tint = colors.primary,
                 modifier = Modifier.size(32.dp)
             )
         }
 
         Spacer(Modifier.width(16.dp))
 
-        Text(title, color = Color.White, fontSize = 18.sp, modifier = Modifier.weight(1f))
+        Text(title, color = colors.onBackground, fontSize = 18.sp, modifier = Modifier.weight(1f))
 
         Switch(checked = checked, onCheckedChange = onChange)
     }
@@ -242,26 +249,29 @@ fun ToggleRow(
 
 @Composable
 fun UnitToggleRow(isKm: Boolean, onChange: (Boolean) -> Unit) {
+    val colors = MaterialTheme.colorScheme
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             painter = painterResource(id = R.drawable.measure),
             contentDescription = null,
-            tint = NeonGreen,
+            tint = colors.primary,
             modifier = Modifier.size(32.dp)
         )
 
         Spacer(Modifier.width(16.dp))
 
-        Text("Units", color = Color.White, fontSize = 18.sp, modifier = Modifier.weight(1f))
+        Text("Units", color = colors.onBackground, fontSize = 18.sp, modifier = Modifier.weight(1f))
 
         Row(
             modifier = Modifier
                 .clip(RoundedCornerShape(20.dp))
-                .background(Color(0xFF0F1F18)),
+                .background(colors.surfaceVariant),
         ) {
             ToggleChip("KM", isKm) { onChange(true) }
             ToggleChip("MI", !isKm) { onChange(false) }
@@ -271,20 +281,22 @@ fun UnitToggleRow(isKm: Boolean, onChange: (Boolean) -> Unit) {
 
 @Composable
 fun ToggleChip(text: String, active: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
     Box(
         modifier = Modifier
             .clickable { onClick() }
-            .background(if (active) NeonGreen else Color.Transparent, RoundedCornerShape(20.dp))
+            .background(if (active) colors.primary else Color.Transparent, RoundedCornerShape(20.dp))
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
-        Text(text, color = if (active) Color.Black else TextLight)
+        Text(text, color = if (active) colors.onPrimary else colors.onSurfaceVariant)
     }
 }
 
 @Composable
 fun FooterText() {
+    val colors = MaterialTheme.colorScheme
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-        Text("Made with Motivation", color = TextLight.copy(alpha = 0.7f), fontSize = 12.sp)
+        Text("Made with Motivation", color = colors.onSurfaceVariant.copy(alpha = 0.7f), fontSize = 12.sp)
     }
 }
 

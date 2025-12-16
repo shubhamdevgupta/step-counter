@@ -4,6 +4,7 @@ package com.shubhamdev.stepcounter.presentation.daily
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,21 +16,26 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -41,6 +47,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.shubhamdev.stepcounter.ui.theme.StepTheme
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DailySummaryScreen(
     navController: NavController,
@@ -52,35 +59,26 @@ fun DailySummaryScreen(
     Scaffold(
         containerColor = colors.background,
         topBar = {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    Icons.Default.ArrowBack,
-                    contentDescription = null,
-                    tint = colors.onBackground,
-                    modifier = Modifier
-                        .size(28.dp)
-                        .clickable { navController.popBackStack() }
-                )
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    text = "Today's Summary",
-                    color = colors.onBackground,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+            TopAppBar(
+                title = {
+                    Text(
+                        "Today's Summary",
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                    }
+                }
+            )
         }
     ) { padding ->
 
         Column(
-            Modifier
+            modifier = Modifier
                 .padding(padding)
-                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
 
@@ -89,7 +87,7 @@ fun DailySummaryScreen(
                 goal = state.goal
             )
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(24.dp))
 
             StatsRow(state)
 
@@ -97,35 +95,45 @@ fun DailySummaryScreen(
 
             AchievementCard(state)
 
-            Spacer(Modifier.height(14.dp))
-
-            Text(
-                "Activity Timeline",
-                color = colors.onBackground,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-
-            TimelineGraph(values = state.activityTimeline)
-
             Spacer(Modifier.height(20.dp))
 
             Text(
-                "Daily Badges",
-                color = colors.onBackground,
+                "Activity Timeline",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold
             )
 
-            Row(Modifier.fillMaxWidth()) {
+            Spacer(Modifier.height(12.dp))
+
+            TimelineGraph(
+                values = state.activityTimeline,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(Modifier.height(24.dp))
+
+            Text(
+                "Daily Badges",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState())
+            ) {
                 state.dailyBadges.forEach {
                     DailyBadgeItem(it)
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(12.dp))
                 }
             }
+
+            Spacer(Modifier.height(24.dp))
         }
     }
 }
+
 
 @Composable
 fun StatsRow(state: DailySummaryState) {
@@ -141,7 +149,11 @@ fun StatsRow(state: DailySummaryState) {
 }
 
 @Composable
-fun StatBox(icon: String, value: String, colors: androidx.compose.material3.ColorScheme = MaterialTheme.colorScheme) {
+fun StatBox(
+    icon: String,
+    value: String,
+    colors: androidx.compose.material3.ColorScheme = MaterialTheme.colorScheme
+) {
     Column(
         Modifier
             .clip(RoundedCornerShape(16.dp))
@@ -165,7 +177,12 @@ fun AchievementCard(state: DailySummaryState) {
             .padding(18.dp)
     ) {
         Column {
-            Text("Great job!", color = colors.primary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text(
+                "Great job!",
+                color = colors.primary,
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp
+            )
             Text(
                 "You walked more than ${(state.steps * 100 / state.goal)}% of your goal!",
                 color = colors.onBackground,
@@ -176,34 +193,59 @@ fun AchievementCard(state: DailySummaryState) {
 }
 
 @Composable
-fun TimelineGraph(values: List<Int>) {
-
+fun TimelineGraph(
+    values: List<Int>,
+    modifier: Modifier = Modifier
+) {
     val colors = MaterialTheme.colorScheme
     val stepColors = StepTheme.colors
+
     Canvas(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(140.dp)
-            .background(colors.surface, RoundedCornerShape(22.dp))
-            .padding(12.dp)
+        modifier = modifier
+            .height(150.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .background(colors.surface)
+            .padding(horizontal = 16.dp, vertical = 20.dp)
     ) {
-        if (values.isEmpty()) return@Canvas
+        if (values.size < 2) return@Canvas
 
-        val max = values.maxOrNull() ?: 1
+        val max = (values.maxOrNull() ?: 1).coerceAtLeast(1)
+        val minYGap = size.height * 0.1f
+        val usableHeight = size.height - minYGap
+
         val stepX = size.width / (values.size - 1)
-
-        val path = Path()
-
-        values.forEachIndexed { index, v ->
+        val points = values.mapIndexed { index, v ->
             val x = index * stepX
-            val y = size.height - (v.toFloat() / max) * size.height
-            if (index == 0) path.moveTo(x, y)
-            else path.lineTo(x, y)
+            val y = usableHeight - (v / max.toFloat()) * usableHeight + minYGap / 2
+            Offset(x, y)
         }
 
-        drawPath(path, stepColors.chartEnd, style = Stroke(width = 6f, cap = StrokeCap.Round))
+        val path = Path().apply {
+            moveTo(points.first().x, points.first().y)
+
+            for (i in 1 until points.size) {
+                val prev = points[i - 1]
+                val cur = points[i]
+                val controlX = (prev.x + cur.x) / 2
+                cubicTo(
+                    controlX, prev.y,
+                    controlX, cur.y,
+                    cur.x, cur.y
+                )
+            }
+        }
+
+        drawPath(
+            path = path,
+            color = stepColors.chartEnd,
+            style = Stroke(
+                width = 6f,
+                cap = StrokeCap.Round
+            )
+        )
     }
 }
+
 
 @Composable
 fun DailyBadgeItem(badge: DailyBadge) {
